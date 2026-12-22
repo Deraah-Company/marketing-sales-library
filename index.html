@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>مكتبة التسويق والمبيعات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Hidden SVG filters -->
+  <svg class="svg-defs" aria-hidden="true" width="0" height="0" focusable="false">
+    <defs>
+      <filter id="inkBleedFilter" x="-30%" y="-30%" width="160%" height="160%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="3" seed="7" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="120" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Paper Grain Fixed Overlay -->
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Height Probe for --H measurement -->
+  <div class="h-probe" id="hProbe" aria-hidden="true"></div>
+
+  <!-- Giant Halftone Arabic Backdrop -->
+  <div class="halftone halftone-right" aria-hidden="true">تسويق</div>
+  <div class="halftone halftone-left" aria-hidden="true">مبيعات</div>
+
+  <!-- Soft Floor Shadow -->
+  <div class="floor-shadow" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar (clean smooth Arabic, zero cluttered English slashes) -->
+  <header class="topbar">
+    <a href="#" class="brand" id="brandHome" aria-label="العودة للرئيسية">
+      <span class="brand-name">مكتبة التسويق والمبيعات</span>
+      <span class="brand-rule" aria-hidden="true"></span>
+      <span class="brand-sub">MARKETING &amp; SALES</span>
+    </a>
+    <nav class="topnav" aria-label="التنقل الرئيسي">
+      <button class="lbl nav-link hide-m" data-filter-open="marketing" type="button">كتب التسويق</button>
+      <button class="lbl nav-link hide-m" data-filter-open="sales" type="button">كتب المبيعات</button>
+      <button class="lbl nav-link hide-m" id="openSavedBtn" type="button">المحفوظات<span class="saved-badge" id="savedBadge" hidden>0</span></button>
+      <button class="lbl nav-link" id="openIndexBtn" type="button">الفهرس</button>
+      <button class="burger" id="burgerBtn" type="button" aria-label="فتح الفهرس">
+        <span></span>
+        <span></span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- 3D Curved Book Shelf (dir="ltr" for exact mathematical symmetry) -->
+  <main class="shelf" id="shelf" dir="ltr" aria-label="رف الكتب ثلاثي الأبعاد">
+    <div class="stage" id="stage"></div>
+  </main>
+
+  <!-- Centered Caption with Mask-Slide Transitions -->
+  <section class="caption" aria-live="polite">
+    <div class="cap-mask cap-title-mask" id="capTitle"></div>
+    <div class="cap-mask cap-sub-mask" id="capSub" dir="ltr"></div>
+    <div class="cap-rule" aria-hidden="true"></div>
+    <div class="cap-mask cap-meta-mask" id="capMeta"></div>
+    <p class="cap-hook" id="capHook"></p>
+    <button class="box hero-open-btn" id="heroOpenBtn" type="button">افتح الكتاب الكامل</button>
+  </section>
+
+  <!-- Left & Right Shelf Arrows -->
+  <button class="arrow arrow-prev" id="arrowPrev" type="button" aria-label="الكتاب السابق">
+    <svg viewBox="0 0 26 14" width="24" height="13" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+      <path d="M8 1L2 7l6 6M2 7h23"/>
+    </svg>
+  </button>
+  <button class="arrow arrow-next" id="arrowNext" type="button" aria-label="الكتاب التالي">
+    <svg viewBox="0 0 26 14" width="24" height="13" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+      <path d="M18 1l6 6-6 6M24 7H1"/>
+    </svg>
+  </button>
+
+  <!-- Timeline Ruler (1965 - 2025) -->
+  <div class="timeline" id="timeline" dir="ltr" role="slider" aria-label="الخط الزمني لإصدار الكتب" aria-valuemin="1965" aria-valuemax="2025" tabindex="0">
+    <div class="tl-line"></div>
+    <div class="tl-ticks" id="tlTicks"></div>
+    <div class="tl-dot" id="tlDot"></div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <span class="lbl footer-hint">اسحب الرف أو اضغط على أي كتاب · دابل كليك على الغلاف للفتح</span>
+    <span class="lbl footer-counter" id="footerCounter" dir="ltr">04 / 12 · 1984</span>
+  </footer>
+
+  <!-- Full-Screen Paper Detail Sheet (grows out of active cover via clip-path) -->
+  <div class="detail" id="detailSheet" aria-hidden="true" role="dialog" aria-modal="true" aria-label="تفاصيل الكتاب">
+    <div class="detail-top">
+      <button class="box detail-close" id="detailClose" type="button">إغلاق ✕</button>
+      <div class="detail-brand" aria-hidden="true">
+        <span class="brand-name-sm">مكتبة التسويق والمبيعات</span>
+        <span class="brand-rule"></span>
+        <span class="brand-sub">MARKETING &amp; SALES</span>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="detail-left">
+        <div class="d-mask"><div class="d-line d-sub" id="dSub" dir="ltr"></div></div>
+        <div class="d-mask"><h1 class="d-line d-title" id="dTitle"></h1></div>
+        <div class="d-mask"><div class="d-line d-meta" id="dMeta"></div></div>
+        <div class="d-mask"><p class="d-line d-synopsis" id="dSynopsis"></p></div>
+        <div class="d-mask"><div class="d-line d-credit" id="dCredit"></div></div>
+        <div class="d-mask">
+          <div class="d-line d-actions">
+            <button class="detail-cta" id="openReaderBtn" type="button">اقرأ الفصول الكاملة</button>
+            <div class="d-progress-pill" id="dProgressPill" hidden></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-right">
+        <svg class="detail-poster" id="detailPoster" viewBox="0 0 600 900" aria-hidden="true">
+          <defs>
+            <mask id="inkMask">
+              <rect x="0" y="0" width="600" height="900" fill="#000"/>
+              <g filter="url(#inkBleedFilter)" id="inkCircles">
+                <circle cx="190" cy="330" r="0" fill="#fff"/>
+                <circle cx="430" cy="600" r="0" fill="#fff"/>
+                <circle cx="315" cy="120" r="0" fill="#fff"/>
+                <circle cx="115" cy="760" r="0" fill="#fff"/>
+                <circle cx="505" cy="250" r="0" fill="#fff"/>
+                <circle cx="330" cy="860" r="0" fill="#fff"/>
+                <circle cx="295" cy="470" r="0" fill="#fff"/>
+              </g>
+            </mask>
+          </defs>
+          <g mask="url(#inkMask)">
+            <image id="detailPosterImg" x="0" y="0" width="600" height="900" preserveAspectRatio="xMidYMid slice"/>
+            <rect x="0" y="0" width="18" height="900" fill="#000" opacity=".14"/>
+            <line x1="18" y1="0" x2="18" y2="900" stroke="#fff" stroke-width="1.5" opacity=".25"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Editorial Book Reader -->
+  <div class="reader" id="readerOverlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="قارئ الكتاب">
+    <div class="reader-progress-track"><div class="reader-progress-bar" id="readerProgressBar"></div></div>
+    <header class="reader-bar">
+      <div class="reader-bar-group">
+        <button class="box reader-btn" id="readerBackBtn" type="button">الغلاف</button>
+        <button class="box reader-btn" id="readerTocToggle" type="button">الفصول</button>
+      </div>
+      <div class="reader-bar-center">
+        <span class="reader-book-name" id="readerBookName"></span>
+        <span class="reader-ch-status" id="readerChStatus"></span>
+      </div>
+      <div class="reader-bar-group">
+        <button class="box reader-btn" id="fontDownBtn" type="button" aria-label="تصغير الخط">أ-</button>
+        <button class="box reader-btn" id="fontUpBtn" type="button" aria-label="تكبير الخط">أ+</button>
+        <button class="box reader-btn" id="bookmarkChapterBtn" type="button">حفظ</button>
+        <button class="box reader-btn" id="readerCloseBtn" type="button">إغلاق ✕</button>
+      </div>
+    </header>
+
+    <div class="reader-layout">
+      <aside class="reader-toc" id="readerToc" aria-label="فهرس الفصول">
+        <div class="toc-head">
+          <div class="toc-kicker">فهرس فصول الكتاب</div>
+          <div class="toc-book-meta" id="tocBookMeta"></div>
+        </div>
+        <ol class="toc-list" id="tocList"></ol>
+        <div class="toc-foot">
+          <div class="toc-foot-label">نسبة إتمام القراءة</div>
+          <div class="toc-meter"><div class="toc-meter-fill" id="tocMeterFill"></div></div>
+          <div class="toc-meter-text" id="tocMeterText">0%</div>
+        </div>
+      </aside>
+
+      <article class="reader-body" id="readerBody">
+        <div class="reader-article-inner" id="readerArticleInner"></div>
+        <nav class="reader-chapter-nav" id="readerChapterNav" aria-label="التنقل بين الفصول">
+          <button class="ch-nav-btn" id="prevChapterBtn" type="button">
+            <span class="ch-nav-kicker">الفصل السابق</span>
+            <strong id="prevChapterLabel"></strong>
+          </button>
+          <button class="ch-nav-btn ch-nav-next" id="nextChapterBtn" type="button">
+            <span class="ch-nav-kicker">الفصل التالي</span>
+            <strong id="nextChapterLabel"></strong>
+          </button>
+        </nav>
+      </article>
+    </div>
+  </div>
+
+  <!-- Archive Index / Saved / About Sheet Modal -->
+  <div class="sheet-modal" id="sheetModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="sheet-modal-top">
+      <button class="box detail-close" id="sheetModalClose" type="button">إغلاق ✕</button>
+      <div class="sheet-modal-tabs" id="sheetModalTabs">
+        <button class="modal-tab" data-tab="index" type="button">فهرس المكتبة</button>
+        <button class="modal-tab" data-tab="saved" type="button">المحفوظات</button>
+        <button class="modal-tab" data-tab="about" type="button">عن المكتبة</button>
+      </div>
+    </div>
+    <div class="sheet-modal-content" id="sheetModalContent"></div>
+  </div>
+
+  <!-- Custom Cursor (pointer:fine only) -->
+  <div class="cur" id="cursor" aria-hidden="true">
+    <div class="cur-ring"></div>
+    <div class="cur-dot"></div>
+    <div class="cur-label">
+      <span>دابل كليك</span>
+      <span class="cur-sub">للفتح</span>
+    </div>
+  </div>
+
+  <script src="books-data.js"></script>
+  <script src="covers.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
